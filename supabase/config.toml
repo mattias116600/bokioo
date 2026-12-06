@@ -1,0 +1,9 @@
+# Minimal Supabase CLI config. Run `supabase link --project-ref <ref>` to connect your project.
+project_id = "bokioo"
+
+[db]
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
