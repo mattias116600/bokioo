@@ -41,6 +41,7 @@ No CLI? Paste each file from `supabase/migrations` into the SQL editor, in filen
 | Demo data is always flagged `is_demo`; bookings at a demo salon are demo bookings | `is_demo` columns, seed |
 | Marketing opt-in starts unticked | `profiles.marketing_opt_in default false` |
 | Polls disappear after 48 h; search queries are purged after 90 days | pg_cron jobs in `…08` |
+| Uploads only into your own folder: `media/business/<id>/`, `media/stylist/<id>/`, `avatars/<user_id>/`, `review-videos/<user_id>/`; file types and sizes limited | `…11_storage.sql` |
 
 **Never** put the service role key in the frontend or in a `VITE_` variable. It bypasses RLS.
 
@@ -73,6 +74,5 @@ The run ends with `ALL TESTS PASSED`; any rule that leaks stops it with `TEST FA
 ## Not built yet
 
 - Edge Functions: push/SMS fan-out for waitlist offers and last-minute slots, weekly digest, payments (Swish/Klarna/Stripe) and their webhooks, gift-voucher SMS.
-- Storage buckets and their policies (`media`, `avatars`, `review-videos`).
 - Applying the friend's first-visit discount and Bokioo-saldo at checkout.
 - Map provider (Mapbox or MapLibre + OpenStreetMap).

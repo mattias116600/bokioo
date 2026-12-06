@@ -316,4 +316,31 @@ insert into public.poll_votes (poll_id, user_id, option_id) values (:'poll_id', 
 select pg_temp.check((select count(*) from public.poll_votes) = 1, 'invited friend votes');
 commit;
 
+-- ---------------------------------------------------------------------------
+-- 9. Storage: uploads only into your own folders
+-- ---------------------------------------------------------------------------
+begin;
+select pg_temp.as_user('11111111-1111-1111-1111-111111111111');
+insert into storage.objects (bucket_id, name) values ('media', 'business/' || :'business_id' || '/cover.jpg');
+select pg_temp.check(true, 'salon member uploads into the salon folder');
+select pg_temp.expect_error($$insert into storage.objects (bucket_id, name) values ('media', 'business/00000000-0000-0000-0000-000000000000/x.jpg')$$, '%row-level security%');
+select pg_temp.expect_error($$insert into storage.objects (bucket_id, name) values ('media', 'business/not-a-uuid/x.jpg')$$, '%row-level security%');
+insert into storage.objects (bucket_id, name) values ('media', 'stylist/' || :'jonas_id' || '/klipp.jpg');
+select pg_temp.check(true, 'salon manager uploads for a stylist profile it manages');
+commit;
+begin;
+select pg_temp.as_user('66666666-6666-6666-6666-666666666666');
+select pg_temp.expect_error($$insert into storage.objects (bucket_id, name) values ('media', 'business/$$ || :'business_id' || $$/hack.jpg')$$, '%row-level security%');
+select pg_temp.expect_error($$insert into storage.objects (bucket_id, name) values ('media', 'stylist/$$ || :'amira_id' || $$/hack.jpg')$$, '%row-level security%');
+insert into storage.objects (bucket_id, name) values ('avatars', auth.uid()::text || '/me.jpg');
+select pg_temp.check(true, 'user uploads own avatar');
+select pg_temp.expect_error($$insert into storage.objects (bucket_id, name) values ('avatars', '33333333-3333-3333-3333-333333333333/fake.jpg')$$, '%row-level security%');
+select pg_temp.check((select count(*) from storage.objects where bucket_id = 'media') = 0, 'outsider cannot list salon files');
+commit;
+begin;
+select pg_temp.as_user('22222222-2222-2222-2222-222222222222');
+insert into storage.objects (bucket_id, name) values ('media', 'stylist/' || :'amira_id' || '/bob.jpg');
+select pg_temp.check(true, 'stylist uploads into her own folder');
+commit;
+
 select 'ALL TESTS PASSED' as result;
