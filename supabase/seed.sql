@@ -18,7 +18,7 @@ declare
 begin
   insert into public.businesses (slug, name, description, category_id, street_address, postal_code, city, lat, lng, status, is_demo, auto_confirm)
   values ('studio-nordic', 'Studio Nordic', 'Klipp, färg och balayage på Södermalm. Lugnt tempo, ärliga råd.',
-          (select id from public.categories where slug = 'frisor'), 'Götgatan 41', '118 26', 'Stockholm', 59.3149, 18.0733, 'active', true, false)
+          (select id from public.categories where slug = 'frisor'), 'Götgatan 41', '118 26', 'Stockholm', 59.3149, 18.0733, 'active', true, true)
   returning id into b_nordic;
   insert into public.businesses (slug, name, description, category_id, street_address, postal_code, city, lat, lng, status, is_demo, auto_confirm)
   values ('klipp-co-soder', 'Klipp & Co Söder', 'Snabba klippningar utan krångel.',
